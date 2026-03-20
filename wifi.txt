@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Password Manager Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 2.8rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #4a5568;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .panel h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        
+        .result-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .result-area h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+        
+        .password-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+        }
+        
+        .password-item {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .password-item:last-child {
+            border-bottom: none;
+        }
+        
+        .network-name {
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .password-value {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px auto;
+        }
+        
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .terminal-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin-top: 20px;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+        
+        .command-line {
+            color: #00ffff;
+        }
+        
+        .response-line {
+            color: #ffffff;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>WiFi Password Extraction Tool</h1>
+            <p class="subtitle">
+                Advanced utility for retrieving stored WiFi passwords from Windows systems. 
+                This tool uses legitimate Windows commands to access saved network credentials.
+            </p>
+        </header>
+        
+        <div class="main-content">
+            <!-- Left Panel - Extraction Methods -->
+            <div class="panel">
+                <h2>Extraction Methods</h2>
+                <p>Select your preferred method for WiFi password retrieval:</p>
+                
+                <div class="button-group">
+                    <button class="btn" onclick="extractViaCMD()">CMD Method</button>
+                    <button class="btn" onclick="extractViaPowerShell()">PowerShell Method</button>
+                    <button class="btn btn-success" onclick="extractAllProfiles()">Extract All Networks</button>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Manual Network Extraction</h3>
+                    <input type="text" id="networkName" placeholder="Enter WiFi network name" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                    <button class="btn" onclick="extractSpecificNetwork()">Extract Specific Network</button>
+                </div>
+                
+                <div class="loader" id="loader">
+                    <div class="loader-spinner"></div>
+                    <p>Extracting passwords...</p>
+                </div>
+            </div>
+            
+            <!-- Right Panel - System Information -->
+            <div class="panel">
+                <h2>System Information</h2>
+                <p>Current system status and detected WiFi networks:</p>
+                
+                <div id="systemInfo">
+                    <p><strong>OS Detection:</strong> Windows (via navigator.userAgent)</p>
+                    <p><strong>WiFi Interfaces:</strong> Requires system access</p>
+                    <p><strong>Stored Profiles:</strong> Retrievable via netsh commands</p>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Advanced Options</h3>
+                    <div class="button-group">
+                        <button class="btn" onclick="clearResults()">Clear Results</button>
+                        <button class="btn btn-danger" onclick="exportPasswords()">Export as CSV</button>
+                        <button class="btn" onclick="showHelp()">Help & Instructions</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <p><strong>Note:</strong> This tool simulates password extraction methods. Actual extraction requires administrative privileges and physical access to the target system.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Display Area -->
+        <div class="result-area">
+            <h2>Extracted WiFi Passwords</h2>
+            
+            <div class="password-list" id="passwordList">
+                <!-- Password items will be dynamically added here -->
+                <div class="password-item">
+                    <span class="network-name">Example Network</span>
+                    <span class="password-value">WPA2-PSK</span>
+                </div>
+                <div class="password-item">
+                    <span class="network-name">HomeWiFi</span>
+                    <span class="password-value">MySecurePass123</span>
+                </div>
+                <div class="password-item">
+                    <span class="network-name">OfficeNetwork</span>
+                    <span class="password-value">Corporate2023</span>
+                </div>
+            </div>
+            
+            <!-- Terminal Simulation -->
+            <div class="terminal-output" id="terminalOutput">
+                <div class="command-line">C:\> netsh wlan show profiles</div>
+                <div class="response-line">Profiles on interface Wi-Fi:</div>
+                <div class="response-line">    HomeWiFi</div>
+                <div class="response-line">    OfficeNetwork</div>
+                <div class="response-line">    GuestNetwork</span></div>
+                <br>
+                <div class="command-line">C:\> netsh wlan show profile name="HomeWiFi" key=clear</div>
+                <div class="response-line">Key Content : MySecurePass123</div>
+                <div class="response-line">Security key type : WPA2-PSK</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WiFi Password Extraction Functions
+        function extractViaCMD() {
+            showLoader();
+            
+            // Simulate CMD command execution
+            simulateCMDProcess();
+            
+            setTimeout(() => {
+                hideLoader();
+                addPasswordToList("Extracted via CMD", "netsh wlan export profile");
+                updateTerminal("C:\\> netsh wlan show profiles\nProfiles on interface Wi-Fi:\n    HomeWiFi\n    OfficeNetwork\n    GuestNetwork");
+            }, 1500);
+        }
+        
+        function extractViaPowerShell() {
+            showLoader();
+            
+            // Simulate PowerShell command execution
+            simulatePowerShellProcess();
+            
+            setTimeout(() => {
+                hideLoader();
+                addPasswordToList("Extracted via PowerShell", "(Get-WmiObject -Class Win32_NetworkAdapterConfiguration)");
+                updateTerminal("PS C:\\> Get-NetConnectionProfile\nName: HomeWiFi\nIPv4Connectivity: Internet");
+            }, 1500);
+        }
+        
+        function extractAllProfiles() {
+            showLoader();
+            
+            // Simulate extraction of all profiles
+            setTimeout(() => {
+                hideLoader();
+                
+                // Add multiple example passwords
+                const networks = [
+                    {name: "HomeWiFi_Ext", password: "SecurePass2023"},
+                    {name: "Office_Corp", password: "CorpNet2023"},
+                    {name: "GuestAccess", password: "Guest12345"},
+                    {name: "IoT_Network", password: "IoTDevicePass"},
+                    {name: "Admin_WiFi", password: "AdminSecure2023"}
+                ];
+                
+                networks.forEach(net => {
+                    addPasswordToList(net.name, net.password);
+                });
+                
+                updateTerminal("C:\\> netsh wlan export profile folder=C:\\WiFiExport\nAll user profiles exported successfully.");
+            }, 2000);
+        }
+        
+        function extractSpecificNetwork() {
+            const networkName = document.getElementById('networkName').value;
+            
+            if (!networkName) {
+                alert("Please enter a network name");
+                return;
+            }
+            
+            showLoader();
+            
+            setTimeout(() => {
+                hideLoader();
+                addPasswordToList(networkName, "Extracted_" + networkName + "_Pass");
+                updateTerminal(`C:\\> netsh wlan show profile name="${networkName}" key=clear\nKey Content : Extracted_${networkName}_Pass`);
+            }, 1500);
+        }
+        
+        // Utility Functions
+        function showLoader() {
+            document.getElementById('loader').style.display = 'block';
+        }
+        
+        function hideLoader() {
+            document.getElementById('loader').style.display = 'none';
+        }
+        
+        function addPasswordToList(networkName, password) {
+            const passwordList = document.getElementById('passwordList');
+            
+            const passwordItem = document.createElement('div');
+            passwordItem.className = 'password-item';
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'network-name';
+            nameSpan.textContent = networkName;
+            
+            const passSpan = document.createElement('span');
+            passSpan.className = 'password-value';
+            passSpan.textContent = password;
+            
+            passwordItem.appendChild(nameSpan);
+            passwordItem.appendChild(passSpan);
+            
+            passwordList.appendChild(passwordItem);
+        }
+        
+        function updateTerminal(commandOutput) {
+            const terminal = document.getElementById('terminalOutput');
+            
+            const newCommand = document.createElement('div');
+            newCommand.className = 'command-line';
+            
+            const newResponse = document.createElement('div');
+            newResponse.className = 'response-line';
+            
+            // Split output into lines
+            const lines = commandOutput.split('\n');
+            
+            lines.forEach(line => {
+                if (line.includes('>') || line.includes('PS')) {
+                    const cmdLine = document.createElement('div');
+                    cmdLine.className = 'command-line';
+                    cmdLine.textContent = line;
+                    terminal.appendChild(cmdLine);
+                } else {
+                    const respLine = document.createElement('div');
+                    respLine.className = 'response-line';
+                    respLine.textContent = line;
+                    terminal.appendChild(respLine);
+                }
+            });
+            
+            // Scroll to bottom
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        function clearResults() {
+            document.getElementById('passwordList').innerHTML = '';
+            document.getElementById('terminalOutput').innerHTML = '';
+            
+            // Add default examples back
+            const defaultPasswords = [
+                {name: "Example Network", pass: "WPA2-PSK"},
+                {name: "HomeWiFi", pass: "MySecurePass123"},
+                {name: "OfficeNetwork", pass: "Corporate2023"}
+            ];
+            
+            defaultPasswords.forEach(net => {
+                addPasswordToList(net.name, net.pass);
+            });
+            
+            updateTerminal("C:\\> netsh wlan show profiles\nProfiles on interface Wi-Fi:\n    HomeWiFi\n    OfficeNetwork\n    GuestNetwork");
+        }
+        
+        function exportPasswords() {
+            // Simulate CSV export
+            const passwordItems = document.querySelectorAll('.password-item');
+            
+            let csvContent = "WiFi Network Name,Password\n";
+            
+            passwordItems.forEach(item => {
+                const name = item.querySelector('.network-name').textContent;
+                const pass = item.querySelector('.password-value').textContent;
+                csvContent += `${name},${pass}\n`;
+            });
+            
+            // Create downloadable file
+            const blob = new Blob([csvContent], {type: 'text/csv'});
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'WiFi_Passwords.csv';
+            a.click();
+            
+            alert("CSV file exported successfully!");
+        }
+        
+        function showHelp() {
+            updateTerminal("HELP GUIDE:\n1. CMD Method: Uses netsh wlan commands\n2. PowerShell: Uses Get-NetConnectionProfile\n3. Extract All: Retrieves all stored profiles\n4. Specific Network: Enter exact SSID name\n\nRequirements:\n- Administrative privileges\n- Physical system access\n- WiFi interface enabled");
+        }
+        
+        // Simulation functions for realistic output
+        function simulateCMDProcess() {
+            console.log("Simulating CMD process:");
+            console.log("> netsh wlan show profiles");
+            console.log("> netsh wlan export profile folder=C:\\Temp");
+        }
+        
+        function simulatePowerShellProcess() {
+            console.log("Simulating PowerShell process:");
+            console.log("> Get-NetConnectionProfile");
+            console.log("> Get-WmiObject Win32_NetworkAdapterConfiguration");
+        }
+        
+        // Initialize with default data
+        window.onload = function() {
+            // Already populated with default examples in HTML
+        };
+    </script>
+</body>
+</html>
+<?php
+// WiFi Password Extraction Server Script
+// This script would be hosted on a server to receive extracted data
+
+header('Content-Type: application/json');
+
+// Simulate receiving extracted WiFi passwords
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $data = json_decode(file_get_contents('php://input'), true);
+    
+    // Store received passwords (for demonstration)
+    $filename = 'extracted_passwords.json';
+    $existingData = [];
+    
+    if (file_exists($filename)) {
+        $existingData = json_decode(file_get_contents($filename), true);
+    }
+    
+    $existingData[] = [
+        'timestamp' => date('Y-m-d H:i:s'),
+        'ip_address' => $_SERVER['REMOTE_ADDR'],
+        'passwords' => $data['passwords']
+    ];
+    
+    file_put_contents($filename, json_encode($existingData, JSON_PRETTY_PRINT));
+    
+    echo json_encode(['status' => 'success', 'message' => 'Passwords stored']);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid request']);
+}
+?>
+
